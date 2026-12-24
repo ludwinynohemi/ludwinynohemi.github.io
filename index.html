@@ -11,7 +11,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YS51QBw4mcFSXmpEdRcO6Mj4nQMd3AAIYb9FsyuYqpM=' 'sha256-fdDDtWxKt+/I9NMym+sxZfcZF2lphcJ+yA5pezCMsx8='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YS51QBw4mcFSXmpEdRcO6Mj4nQMd3AAIYb9FsyuYqpM=' 'sha256-wsbXvcam6VNWsH2g4R9wOushOTHBeMb4jKWPithsptk='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preload" href="arte/imperial-script-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="arte/marcellus-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -40,8 +40,6 @@ a{color:inherit}
 .boton,.opciones span,.pasos button{transition:transform .15s,background-color .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .boton:active,.pasos button:active,.opciones input:active+span{transform:scale(.96)}
 .boton:disabled{opacity:.6;cursor:default}
-.boton.claro{background:none;color:var(--musgo);box-shadow:inset 0 0 0 2px var(--musgo)}
-.boton.claro:hover{background:var(--claro)}
 :focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
 
 .portada{position:relative;overflow:hidden;padding:0 20px 128px;text-align:center;background:var(--fondo)}
@@ -117,6 +115,7 @@ fieldset{border:0;margin:0;padding:0}
 #estado.mal{color:var(--error)}
 #listo:focus{outline:none}
 #mensaje{font:400 25px/1.35 Marcellus,Palatino,serif;overflow-wrap:anywhere}
+.ayuda{margin:-4px 0 12px;color:var(--suave)}
 #enviadas{list-style:none;margin:24px 0;padding:0;border-top:1px solid var(--borde)}
 #enviadas li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid var(--borde)}
 #enviadas span{overflow-wrap:break-word}
@@ -218,11 +217,12 @@ try {
 <label><input type="radio" name="asiste" id="asiste-no" value="no"><span>No podré ir</span></label>
 </div></fieldset>
 <div id="cuantas"><label class="r" for="personas">¿Cuántas personas van, contándote a ti?</label>
-<div class="pasos"><button type="button" id="menos" aria-label="Una persona menos">−</button><input type="number" id="personas" name="personas" value="1" min="1" max="12" inputmode="numeric"><button type="button" id="mas" aria-label="Una persona más">+</button></div></div>
+<p class="ayuda" id="ayuda">Cuenta aquí a todos los que van contigo: se envía una sola respuesta por teléfono.</p>
+<div class="pasos"><button type="button" id="menos" aria-label="Una persona menos">−</button><input type="number" id="personas" name="personas" value="1" min="1" max="12" inputmode="numeric" aria-describedby="ayuda"><button type="button" id="mas" aria-label="Una persona más">+</button></div></div>
 <p id="estado" role="status"></p>
 <div><button class="boton" id="enviar">Enviar confirmación</button></div>
 </form>
-<div id="listo" hidden tabindex="-1"><p id="mensaje"></p><ul id="enviadas"></ul><button type="button" class="boton claro" id="otra">Confirmar por alguien más</button><p id="tope" hidden>Desde este teléfono ya se enviaron 5 respuestas. Si falta alguien, pídele que confirme desde el suyo.</p></div>
+<div id="listo" hidden tabindex="-1"><p id="mensaje"></p><ul id="enviadas"></ul><p>Si algo cambia, toca Cambiar.</p></div>
 </div><img class="alfombra" src="arte/hojas-2.svg" alt="" width="1440" height="110" loading="lazy"></section>
 </main>
 <footer><p>Ludwin y Nohemí</p><p>Sábado 3 de abril de 2027</p></footer>
@@ -285,13 +285,12 @@ visor.onkeydown = e => { if (e.key === 'ArrowLeft') $('antes').click(); else if 
 
 // Confirmación. Los límites que cuentan están en Codigo.gs: lo de aquí solo guía a la gente.
 const forma = $('forma'), estado = $('estado'), personas = $('personas');
-const POR_TELEFONO = 5;
 const nuevoCodigo = () => [...crypto.getRandomValues(new Uint8Array(12))].map(n => n.toString(16).padStart(2, '0')).join('');
 const esCodigo = c => typeof c === 'string' && /^[0-9a-f]{24}$/.test(c);
 const leerEnviadas = () => {
   try {
     const l = JSON.parse(localStorage.getItem('enviadas'));
-    return Array.isArray(l) ? l.filter(x => x && esCodigo(x.codigo) && typeof x.nombre === 'string').slice(0, POR_TELEFONO) : [];
+    return Array.isArray(l) ? l.filter(x => x && esCodigo(x.codigo) && typeof x.nombre === 'string').slice(0, 5) : [];
   } catch { return []; }
 };
 let enviadas = leerEnviadas(), telefono = nuevoCodigo();
@@ -319,12 +318,10 @@ $('asiste-si').onchange = $('asiste-no').onchange = ver;
 
 const llenar = r => {
   forma.reset();
-  codigo = r ? r.codigo : nuevoCodigo();
-  if (r) {
-    $('nombre').value = r.nombre;
-    $(r.asiste === 'no' ? 'asiste-no' : 'asiste-si').checked = true;
-    personas.value = r.personas || 1;
-  }
+  codigo = r.codigo;
+  $('nombre').value = r.nombre;
+  $(r.asiste === 'no' ? 'asiste-no' : 'asiste-si').checked = true;
+  personas.value = r.personas || 1;
   ver();
   decir('');
   $('listo').hidden = true; forma.hidden = false; $('nombre').focus();
@@ -339,8 +336,6 @@ const mostrar = texto => {
     li.append(s, b);
     return li;
   }));
-  const lleno = enviadas.length >= POR_TELEFONO;
-  $('otra').hidden = lleno; $('tope').hidden = !lleno;
   forma.hidden = true; $('listo').hidden = false; $('barra').hidden = true;
 };
 const NO_SE_GUARDO = {
@@ -369,6 +364,8 @@ forma.onsubmit = async e => {
   if (nombre.length < 3) { decir('Escribe tu nombre para poder anotarte.', true); $('nombre').focus(); return; }
   const asiste = $('asiste-si').checked ? 'si' : 'no', n = asiste === 'si' ? cantidad() : 0;
   if (!URL_CONFIRMACIONES) { decir('Esto es una vista previa: tu respuesta no se guardó ni le llegó a nadie.', true); return; }
+  const antes = leerEnviadas();   // una respuesta por teléfono, aunque haya otra pestaña abierta
+  if (antes.length && !antes.some(x => x.codigo === codigo)) { enviadas = antes; guardarEn('pendiente', null); return mostrar('Desde este teléfono ya se envió una respuesta:'); }
   const yo = { codigo, nombre, asiste, personas: n };
   guardarEn('pendiente', yo);
   enviando = $('enviar').disabled = true;
@@ -397,7 +394,6 @@ forma.onsubmit = async e => {
   $('listo').focus();
   if (asiste === 'si') celebrar();
 };
-$('otra').onclick = () => llenar();
 if (pendiente) {
   forma.reset(); codigo = pendiente.codigo;
   $('nombre').value = pendiente.nombre;
