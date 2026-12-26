@@ -11,7 +11,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-olgK4cijOrGikehRD0ESQUpi7kXfFPsqHcQlFct7vH4=' 'sha256-XYNx0m8KldgdHhCPxF3StMx9hjgwXYms2yPoPyMoUxs='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-olgK4cijOrGikehRD0ESQUpi7kXfFPsqHcQlFct7vH4=' 'sha256-qqc4x9DJf3obyvZaNhJCaaYiQCKII+/Mw5Q8CFxi+ZE='; style-src 'unsafe-inline'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="preload" href="arte/imperial-script-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="arte/marcellus-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -148,13 +148,17 @@ footer .firma{margin-top:30px;font-size:15px;line-height:1.5;color:#dbe2c6}
 .fx .sube{opacity:0;transform:translate3d(0,26px,0)}
 .fx .sube.ya{opacity:1;transform:none;transition:opacity .7s ease-out,transform .7s cubic-bezier(.2,.7,.3,1)}
 .fx .par.ya{transition-delay:.12s}
-.barra{position:fixed;z-index:9;left:20px;right:20px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;box-shadow:0 6px 20px rgba(38,45,23,.35);animation:entra .35s ease-out}
+.barra{position:fixed;z-index:9;display:flex;justify-content:flex-end;gap:10px;pointer-events:none;left:20px;right:20px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;animation:entra .35s ease-out}
+.barra .boton{flex:1;pointer-events:auto;box-shadow:0 6px 20px rgba(38,45,23,.35)}
 @keyframes entra{from{transform:translateY(90px)}}
-@media(min-width:760px){.barra{display:none}}
-#musica{position:fixed;z-index:12;top:calc(12px + env(safe-area-inset-top,0px));right:12px;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--musgo);color:#fff;box-shadow:0 3px 12px rgba(38,45,23,.35);font:700 16px/1 "Alegreya Sans",Candara,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#musica svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#musica[aria-pressed=true]{width:44px;padding:0;justify-content:center}
-#musica[aria-pressed=true] span,#musica[aria-pressed=true] .no,#musica[aria-pressed=false] .si{display:none}
+@media(min-width:760px){.barra{max-width:none}.barra .boton{display:none}}
+/* La música tiene su lugar arriba, en la barra de abajo y al pie: nunca flota sobre el formulario */
+.musica{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border:0;border-radius:26px;background:var(--musgo);color:#fff;font:700 16px/1 "Alegreya Sans",Candara,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.musica svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.musica[aria-pressed=true] .no,.musica[aria-pressed=false] .si{display:none}
+.portada .musica{position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top,0px));right:12px;box-shadow:0 3px 12px rgba(38,45,23,.35)}
+.barra .musica{flex:none;width:52px;height:52px;padding:0;pointer-events:auto;box-shadow:0 6px 20px rgba(38,45,23,.35)}
+footer .musica{margin:26px auto 0;padding:0 18px;box-shadow:inset 0 0 0 1px #a3b27c}
 .hojita{position:fixed;z-index:15;left:50%;top:45%;width:14px;height:22px;border-radius:0 70% 0 70%;pointer-events:none}
 
 #sobre{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;width:100%;padding:0;border:0;background:var(--musgo);color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:opacity .55s 1.25s;animation:irse .6s 9s forwards}
@@ -189,6 +193,7 @@ if (!location.hash) {
 }
 </script>
 <header class="portada">
+<button type="button" class="musica" aria-pressed="false" aria-label="Música" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="no" d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path class="si" d="M4 9v6h4l5 4V5L8 9ZM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><span>Música</span></button>
 <img class="rama izq" src="arte/rama-izq.svg" alt="" width="640" height="480"><img class="rama der" src="arte/rama-der.svg" alt="" width="640" height="480">
 <i class="petalo" style="left:83%;animation-delay:-3.6s;animation-duration:14.2s"></i><i class="petalo" style="left:92%;animation-delay:-13.2s;animation-duration:16.4s"></i><i class="petalo" style="left:71%;animation-delay:-0.4s;animation-duration:14.8s"></i><i class="petalo" style="left:35%;animation-delay:-9.1s;animation-duration:17.4s"></i><i class="petalo" style="left:18%;animation-delay:-5.2s;animation-duration:17.2s"></i><i class="petalo" style="left:52%;animation-delay:-7.6s;animation-duration:15.4s"></i><i class="petalo" style="left:5%;animation-delay:-10.2s;animation-duration:14.4s"></i>
 <div class="texto">
@@ -230,10 +235,9 @@ if (!location.hash) {
 <div id="listo" hidden tabindex="-1"><p id="mensaje"></p><ul id="enviadas"></ul><p>Si algo cambia, toca Cambiar.</p></div>
 </div><img class="alfombra" src="arte/hojas-2.svg" alt="" width="1440" height="110" loading="lazy"></section>
 </main>
-<footer><p>Ludwin y Nohemí</p><p>Sábado 3 de abril de 2027</p><p class="firma">¿Te gustó esta invitación?<br><a href="https://catalogo.ahiestare-eventos.workers.dev/" target="_blank" rel="noopener">Mira más diseños para tu evento</a></p></footer>
-<a class="boton barra" id="barra" href="#confirmar" hidden>Confirmar asistencia</a>
+<footer><p>Ludwin y Nohemí</p><p>Sábado 3 de abril de 2027</p><button type="button" class="musica" aria-pressed="false" aria-label="Música" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="no" d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path class="si" d="M4 9v6h4l5 4V5L8 9ZM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><span>Música</span></button><p class="firma">¿Te gustó esta invitación?<br><a href="https://catalogo.ahiestare-eventos.workers.dev/" target="_blank" rel="noopener">Mira más diseños para tu evento</a></p></footer>
+<div class="barra" id="barra" hidden><a class="boton" id="pedir" href="#confirmar">Confirmar asistencia</a><button type="button" class="musica" aria-pressed="false" aria-label="Música" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="no" d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path class="si" d="M4 9v6h4l5 4V5L8 9ZM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button></div>
 <audio id="cancion" src="musica/canon-en-re.mp3" loop preload="none"></audio>
-<button type="button" id="musica" aria-pressed="false" aria-label="Música" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="no" d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path class="si" d="M4 9v6h4l5 4V5L8 9ZM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><span>Música</span></button>
 <dialog id="visor" aria-label="Fotos"><div class="pista" id="pista"></div><div class="mandos"><button type="button" id="antes" aria-label="Foto anterior">‹</button><span id="cual"></span><button type="button" id="despues" aria-label="Foto siguiente">›</button></div><button type="button" class="boton" id="cerrar">Cerrar</button></dialog>
 <script>
 {
@@ -430,19 +434,20 @@ function celebrar() {
   } catch {}
 }
 // Música. Los teléfonos solo la dejan sonar después de un toque: arranca al tocar el sobre, o con su botón si se abrió solo.
-const cancion = $('cancion'), musica = $('musica');
+const cancion = $('cancion'), musicas = document.querySelectorAll('.musica');
+const enMusica = f => musicas.forEach(f);
 const quiereMusica = () => { try { return localStorage.getItem('musica') !== 'no'; } catch { return true; } };
 const recordarMusica = v => { try { localStorage.setItem('musica', v); } catch {} };
 const tocar = () => { try { cancion.play()?.catch(() => {}); } catch {} };
 let seguir = false;
-cancion.onplay = () => musica.setAttribute('aria-pressed', 'true');
-cancion.onpause = () => musica.setAttribute('aria-pressed', 'false');
-cancion.onerror = () => { musica.hidden = true; };
-musica.onclick = () => { if (cancion.paused) { recordarMusica('si'); tocar(); } else { recordarMusica('no'); cancion.pause(); } };
+cancion.onplay = () => enMusica(b => b.setAttribute('aria-pressed', 'true'));
+cancion.onpause = () => enMusica(b => b.setAttribute('aria-pressed', 'false'));
+cancion.onerror = () => enMusica(b => { b.hidden = true; });
+const alternar = () => { if (cancion.paused) { recordarMusica('si'); tocar(); } else { recordarMusica('no'); cancion.pause(); } };
 document.addEventListener('visibilitychange', () => {   // se calla al salir de la página y sigue al volver
   if (document.hidden) { seguir = !cancion.paused; cancion.pause(); } else if (seguir) tocar();
 });
-musica.hidden = false;
+enMusica(b => { b.onclick = alternar; b.hidden = false; });
 try {
   const sobre = $('sobre');
   if (sobre.hidden) sobre.remove();
@@ -456,9 +461,9 @@ try {
     new IntersectionObserver(es => es.forEach(e => portada.classList.toggle('lejos', !e.isIntersecting))).observe(portada);
     const ojoBarra = new IntersectionObserver(es => {
       es.forEach(e => aLaVista[e.isIntersecting ? 'add' : 'delete'](e.target));
-      barra.hidden = aLaVista.size > 0 || enviadas.length > 0;
+      barra.hidden = aLaVista.size > 0; $('pedir').hidden = enviadas.length > 0;
     });
-    ojoBarra.observe(portada.querySelector('h1')); ojoBarra.observe($('ir')); ojoBarra.observe($('confirmar'));
+    ojoBarra.observe(portada.querySelector('h1')); ojoBarra.observe($('ir')); ojoBarra.observe($('confirmar')); ojoBarra.observe(document.querySelector('footer'));
     if (!quieto) {
       const ojo = new IntersectionObserver(es => es.forEach(e => {
         if (e.isIntersecting) { e.target.classList.add('ya'); ojo.unobserve(e.target); }
